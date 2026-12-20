@@ -1,0 +1,13 @@
+[package]
+name = "computer-use-client"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Computer Use SDK client (local-socket JSON-RPC) + ensureDaemon"
+
+[dependencies]
+serde_json = { workspace = true }
+computer-use-core = { path = "../computer-use-core" }

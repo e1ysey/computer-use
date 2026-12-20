@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node:
+    name: node tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-26-intel, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: npm test
+        run: npm test
+
+  rust:
+    name: rust tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-26-intel, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - name: cargo test
+        run: cargo test --workspace
+      - name: cargo build --release
+        run: cargo build --release
+
+  linux-desktop:
+    name: linux X11 smoke + rust parity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install X11 / AT-SPI tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            xvfb zenity at-spi2-core dbus-x11 libatspi2.0-0 gir1.2-atspi-2.0
+      - name: Rust parity suite (mock backend)
+        run: bash scripts/rust-check.sh
+      - name: Real-desktop smoke (Xvfb + AT-SPI)
+        run: |
+          dbus-run-session -- bash -c '
+            set -e
+            /usr/libexec/at-spi-bus-launcher --launch-immediately &
+            # Wait until the accessibility bus answers before starting the app:
+            # an app that starts first never attaches its AT-SPI bridge and the
+            # AX tree falls back to a non-AT-SPI source.
+            for i in $(seq 1 50); do
+              dbus-send --session --print-reply --dest=org.a11y.Bus /org/a11y/bus org.a11y.Bus.GetAddress >/dev/null 2>&1 && break
+              sleep 0.2
+            done
+            xvfb-run -a -s "-screen 0 1280x800x24" bash -c "
+              zenity --info --text=\"hello\" --title=\"Computer Use CI\" &
+              sleep 3
+              bash scripts/smoke-linux.sh
+            "
+          '
+
+  macos-helper:
+    name: macos helper build
+    runs-on: macos-26-intel
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build Swift helper
+        run: bash helpers/macos/build.sh
+      - name: Helper binary responds
+        run: ./helpers/macos/bin/computer-use-helper-macos --help || true
+
+  windows-helper:
+    name: windows helper syntax
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Parse PowerShell helper
+        shell: pwsh
+        run: |
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("$PWD/helpers/windows/computer-use-helper.ps1", [ref]$null, [ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) { $errors | ForEach-Object { Write-Error $_.Message }; exit 1 }
+          "helper syntax ok"

@@ -1,0 +1,54 @@
+{
+  "name": "computer-use",
+  "version": "0.1.0",
+  "description": "Computer-use stack for any agentic harness: daemon + CLI + MCP server + SDKs.",
+  "license": "MIT",
+  "author": "e1ysey",
+  "homepage": "https://github.com/e1ysey/computer-use#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/e1ysey/computer-use.git"
+  },
+  "bugs": {
+    "url": "https://github.com/e1ysey/computer-use/issues"
+  },
+  "keywords": [
+    "computer-use",
+    "desktop-automation",
+    "accessibility",
+    "mcp",
+    "agent"
+  ],
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "bin": {
+    "computer-use": "src/cli/computer-use.js",
+    "computer-used": "src/daemon/main.js",
+    "computer-use-mcp": "src/mcp/main.js"
+  },
+  "exports": {
+    ".": "./src/sdk/client.mjs",
+    "./client": "./src/sdk/client.mjs"
+  },
+  "files": [
+    "src",
+    "sdks",
+    "helpers",
+    "integrations",
+    "docs",
+    "scripts",
+    "test",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "test:watch": "node --test --watch test/*.test.mjs",
+    "daemon": "node src/daemon/main.js",
+    "cli": "node src/cli/computer-use.js",
+    "mcp": "node src/mcp/main.js",
+    "export:schemas": "node scripts/export-tool-schemas.mjs"
+  },
+  "optionalDependencies": {},
+  "devDependencies": {}
+}

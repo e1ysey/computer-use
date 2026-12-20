@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "computer-use": {
+      "command": "node",
+      "args": ["/ABS/PATH/TO/computer-use/src/mcp/main.js"]
+    }
+  }
+}

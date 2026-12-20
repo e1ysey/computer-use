@@ -1,0 +1,54 @@
+# Computer use with Computer Use
+
+You can see and control the user's desktop through the computer_* tools.
+Work in a tight loop: observe → act → verify.
+
+## Rules
+1. Start with computer_windows, then computer_observe on the target window. Without a
+   window_id, computer_observe returns an overview (window list + focused window).
+2. The observation text is an accessibility tree: one element per line, indented by
+   depth. Each line shows the role, name, value, states, available actions and the
+   element id. Prefer element_id over raw coordinates, and prefer actions addressed to
+   a window_id over desktop-wide input.
+3. After every batch of actions, verify the result: call computer_observe again, or
+   computer_wait (settle) first when the UI may be slow (navigation, dialogs, loading).
+   Never assume an action worked.
+4. Coordinates are desktop pixels unless you pass window_id — then they are relative
+   to that window's top-left corner.
+5. Keep batches small (1–5 actions). If an action fails, re-observe, then retry with
+   fresh element ids (ids can go stale when the UI changes).
+6. press_key takes keysym-style chords: "ctrl+a", "shift+Tab", "Return", "Super_L+d".
+7. To type into a field: click the textfield (element_id + window_id), then call
+   computer_act with type_text (text, window_id).
+8. If the user takes over, in-flight actions may be cancelled (error code "cancelled"):
+   stop, re-observe, and continue only if asked.
+9. Do not loop endlessly: if the screen does not change after 3 attempts, report what
+   you see instead of repeating the same action.
+
+## Example
+1. computer_windows → choose a window id
+2. computer_observe {window_id} → find the element id of the "Search" field
+3. computer_act {actions:[
+     {type:"click", window_id, element_id},
+     {type:"type_text", window_id, text:"quarterly report"},
+     {type:"press_key", window_id, key:"Return"}]}
+4. computer_wait {window_id}            (settle until the UI stops changing)
+5. computer_observe {window_id}         (confirm the result)
+
+Faster: steps 3–5 in one call — computer_act {actions:[...], settle:true, observe:true}
+appends the settle result and a fresh observation of the action's window to the response.
+
+## Reading pages as text: computer_flow
+computer_flow runs a small recipe inside the daemon and returns text, not pixels:
+  steps: [{"goto":"https://duckduckgo.com/?q=…"},{"wait":{"text":"…","timeout_ms":8000}},{"read":{}},{"extract":{"regex":"…"}}]
+Steps: goto{url} · wait{text|gone|changed|ms} · read{max_lines?} · extract{regex,flags?,group?,max?} ·
+click_text{text} (clicks the element whose label matches — no coordinates) · click{x,y} · scroll ·
+key{chord} · type{text} · screenshot{true} · sleep{ms}. A step is {"op": value} or {"op":"name", …params}.
+Control flow runs inside the same call — write the whole task as ONE recipe:
+  {"if": {"exists":"Accept"} | "text" | {"gone":"…"} | {"changed":true}, "then":[…], "else":[…]}
+  {"until": <cond>, "steps":[…], "timeout_ms":8000, "poll_ms":100, "max":100}
+  {"repeat": 3, "steps":[…]}
+Prefer ONE computer_flow call for the whole task (goto → wait → click_text → wait → read → extract);
+split into more turns only when you truly need to look at an intermediate result and re-plan.
+data.text holds the readable page text, data.matches the regex hits — read those directly; call
+computer_screenshot only when you actually need to see pixels.

@@ -1,0 +1,17 @@
+[package]
+name = "computer-use-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "computer-use CLI"
+
+[[bin]]
+name = "computer-use"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = { workspace = true }
+computer-use-client = { path = "../computer-use-client" }

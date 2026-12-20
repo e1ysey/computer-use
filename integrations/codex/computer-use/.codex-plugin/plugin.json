@@ -1,0 +1,9 @@
+{
+  "name": "computer-use",
+  "version": "0.1.0",
+  "description": "Desktop computer use via Computer Use (MCP server with computer_* tools).",
+  "author": { "name": "e1ysey" },
+  "license": "MIT",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}

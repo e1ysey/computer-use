@@ -1,0 +1,22 @@
+[package]
+name = "computer-used"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Computer Use daemon (local-socket JSON-RPC, HTTP/SSE dashboard, observation loop)"
+
+[[bin]]
+name = "computer-used"
+path = "src/main.rs"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+regex = { workspace = true }
+computer-use-core = { path = "../computer-use-core" }
+
+[target.'cfg(unix)'.dependencies]
+libc = { workspace = true }

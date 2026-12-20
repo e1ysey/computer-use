@@ -1,0 +1,346 @@
+[
+  {
+    "name": "computer_windows",
+    "title": "List desktop windows",
+    "description": "List open desktop windows (id, app, title, geometry, focused/modal, type) and the focused one. Read-only. Start here: window ids feed computer_observe and computer_act.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "computer_observe",
+    "title": "Observe a window (accessibility tree + optional screenshot)",
+    "description": "Observe the desktop. Without window_id: window list + focused window. With window_id: that window's accessibility tree as indented text (role, name, value, states, actions, stable element ids for computer_act), window metadata and an optional screenshot. `query` filters a huge tree to matches + ancestors. Read-only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "window_id": {
+          "type": "integer",
+          "description": "Window id from computer_windows."
+        },
+        "include_ax": {
+          "type": "boolean",
+          "default": true,
+          "description": "Include the AX text (default true)."
+        },
+        "include_screenshot": {
+          "type": "boolean",
+          "default": false,
+          "description": "Include a screenshot of the window."
+        },
+        "query": {
+          "type": "string",
+          "description": "Case-insensitive filter; keeps matches and ancestors."
+        }
+      },
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "computer_act",
+    "title": "Act on the desktop",
+    "description": "Run UI actions in order: click (x,y or element_id+window_id; button, count), move (x,y), drag (path), scroll (direction, pixels, x,y), press_key (chord: 'ctrl+a', 'Return', 'Super_L+d'), key_down, key_up, type_text (text, optional element_id), type_characters (text+window_id), activate_window, launch_app (app), clipboard_read/write/release, perform_secondary_action (element_id+action), wait (ms), settle (max_ms, quiet_ms). Coordinates are desktop px, or window-relative when window_id is given. Stops at first error unless stop_on_error=false. Verify via computer_observe — or pass settle:true / observe:true here to append settle + a fresh observation of the action's window.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "description": "One UI action: set `type` + its fields. Coordinates are desktop px, or window-relative with window_id.",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "activate_window",
+                  "click",
+                  "clipboard_read",
+                  "clipboard_release",
+                  "clipboard_write",
+                  "drag",
+                  "key_down",
+                  "key_up",
+                  "launch_app",
+                  "move",
+                  "move_relative",
+                  "perform_secondary_action",
+                  "press_key",
+                  "scroll",
+                  "settle",
+                  "type_characters",
+                  "type_text",
+                  "wait"
+                ]
+              },
+              "window_id": {
+                "type": "integer",
+                "description": "Target window id."
+              },
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "dx": {
+                "type": "integer"
+              },
+              "dy": {
+                "type": "integer"
+              },
+              "element_id": {
+                "type": "string",
+                "description": "Element id from computer_observe."
+              },
+              "button": {
+                "type": "string",
+                "enum": [
+                  "left",
+                  "right",
+                  "middle"
+                ],
+                "default": "left"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5,
+                "default": 1
+              },
+              "key": {
+                "type": "string",
+                "description": "Key chord, e.g. \"ctrl+a\" or \"Return\"."
+              },
+              "duration_ms": {
+                "type": "number"
+              },
+              "text": {
+                "type": "string"
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "up",
+                  "down",
+                  "left",
+                  "right"
+                ]
+              },
+              "pixels": {
+                "type": "number",
+                "default": 240
+              },
+              "path": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y"
+                  ]
+                },
+                "minItems": 2
+              },
+              "app": {
+                "type": "string",
+                "description": "App id or name."
+              },
+              "action": {
+                "type": "string",
+                "description": "Secondary action name."
+              },
+              "handle": {
+                "type": "string",
+                "description": "Clipboard handle from clipboard_read."
+              },
+              "ms": {
+                "type": "number",
+                "description": "wait: milliseconds."
+              },
+              "max_ms": {
+                "type": "number"
+              },
+              "quiet_ms": {
+                "type": "number"
+              },
+              "poll_ms": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 50,
+          "description": "Actions to run in order."
+        },
+        "stop_on_error": {
+          "type": "boolean",
+          "default": true
+        },
+        "settle": {
+          "type": "boolean",
+          "description": "After the actions, wait for the window to settle (like computer_wait)."
+        },
+        "observe": {
+          "type": "boolean",
+          "description": "Append a fresh observation of the action's window to this response."
+        }
+      },
+      "required": [
+        "actions"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "computer_screenshot",
+    "title": "Screenshot the desktop or a window",
+    "description": "Capture the desktop (omit window_id) or one window as an inline image with dimensions. Use when the AX tree is not enough (canvas, images, games).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "window_id": {
+          "type": "integer",
+          "description": "Window id; omit for the desktop."
+        },
+        "inline": {
+          "type": "boolean",
+          "default": true,
+          "description": "Return the image inline (default true)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "computer_wait",
+    "title": "Wait for the UI to settle",
+    "description": "Wait. Default (settle=true): until the window's accessibility tree stops changing for quiet_ms (up to max_ms) — use after actions that trigger slow UI. settle=false: plain delay of ms.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "window_id": {
+          "type": "integer",
+          "description": "Window to watch (default: focused)."
+        },
+        "settle": {
+          "type": "boolean",
+          "default": true
+        },
+        "max_ms": {
+          "type": "integer",
+          "default": 4000
+        },
+        "quiet_ms": {
+          "type": "integer",
+          "default": 250
+        },
+        "ms": {
+          "type": "integer",
+          "default": 500,
+          "description": "Delay for settle=false."
+        }
+      },
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "computer_cancel",
+    "title": "Cancel in-flight actions",
+    "description": "Signal user takeover: stop the current action batch; remaining actions fail with code 'cancelled'.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "computer_flow",
+    "title": "Run a compound recipe (text-first)",
+    "description": "Run a whole task recipe inside the daemon in ONE call and get text back instead of a screenshot: goto{url}, wait{text|gone|changed|ms}, read{max_lines?}, extract{regex,flags?,group?,max?}, click_text{text}, click{x,y}, scroll, key{chord}, type{text}, screenshot{true}, sleep{ms}, plus control flow {if:{exists|text|gone|changed}, then, else}, {until:cond, steps, timeout_ms, poll_ms}, {repeat:N, steps}. A step is {op: value} or {op:\"name\", ...params}. data.text is the readable page text (accessibility tree, browser chrome stripped) and data.matches the regex hits. Prefer one call for the whole task; split into more turns only when you need to re-plan.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "e.g. [{\"goto\":\"https://…\"},{\"wait\":{\"text\":\"…\",\"timeout_ms\":8000}},{\"read\":{}},{\"extract\":{\"regex\":\"…\"}}]",
+          "minItems": 1,
+          "maxItems": 80
+        },
+        "window_id": {
+          "type": "integer",
+          "description": "Target window (default: focused)."
+        },
+        "window": {
+          "type": "string",
+          "description": "Window match when the id is unknown: substring or /regex/ against app or title."
+        },
+        "stop_on_error": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "required": [
+        "steps"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    }
+  }
+]

@@ -1,0 +1,11 @@
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+computer-use-*.tgz
+/test/.tmp/
+__pycache__/
+*.pyc
+.venv/
+perf/.iter-*/
+perf/rejected-*.patch

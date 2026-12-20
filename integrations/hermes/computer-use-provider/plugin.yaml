@@ -1,0 +1,7 @@
+name: computer-use
+description: >-
+  Local Computer Use daemon — no-overlay desktop control on X11 + AT-SPI:
+  accessibility-tree-first capture, window-targeted background input, nothing drawn on the screen.
+  Select with computer_use.backend: computer-use.
+version: 1.0.0
+author: local

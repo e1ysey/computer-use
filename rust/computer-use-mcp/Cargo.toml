@@ -1,0 +1,17 @@
+[package]
+name = "computer-use-mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Computer Use MCP stdio server"
+
+[[bin]]
+name = "computer-use-mcp"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = { workspace = true }
+computer-use-client = { path = "../computer-use-client" }
