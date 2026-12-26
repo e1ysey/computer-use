@@ -2,9 +2,9 @@
 
 **Computer use for any agentic harness, on any OS.**
 
-https://github.com/user-attachments/assets/d96dbd1d-3e42-4e61-8276-58cc64ebae22
+![Computer Use demo — the agent reads a local weather page through the accessibility tree and saves Reykjavik's weather to notes](docs/media/computer-use-demo.gif)
 
-*22-second demo — the agent reads a local weather page through the accessibility tree (no screenshots), finds the search field by label, types, waits for the forecast and saves Reykjavik's weather to notes. [Open the mp4](docs/media/computer-use-demo.mp4).*
+*22-second demo (animated GIF preview — [open the mp4](docs/media/computer-use-demo.mp4) for full quality) — the agent reads a local weather page through the accessibility tree (no screenshots), finds the search field by label, types, waits for the forecast and saves Reykjavik's weather to notes.*
 
 Computer Use is a small, dependency-free stack that gives an LLM agent *eyes and
 hands* on a desktop: windows, accessibility trees, screenshots, clicks, typing,
