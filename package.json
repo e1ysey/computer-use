@@ -14,13 +14,31 @@
   },
   "keywords": [
     "computer-use",
+    "computer-use-agent",
     "desktop-automation",
+    "gui-automation",
     "accessibility",
+    "at-spi",
+    "x11",
+    "screen-capture",
     "mcp",
-    "agent"
+    "mcp-server",
+    "model-context-protocol",
+    "ai-agents",
+    "agent-tools",
+    "llm",
+    "rpa",
+    "automation",
+    "cli",
+    "sdk",
+    "rust",
+    "python",
+    "nodejs"
   ],
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "bin": {
     "computer-use": "src/cli/computer-use.js",
     "computer-used": "src/daemon/main.js",
