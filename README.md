@@ -2,6 +2,8 @@
 
 **Computer use for any agentic harness, on any OS.**
 
+[![GitHub](https://img.shields.io/badge/GitHub-e1ysey-181717?logo=github&logoColor=white)](https://github.com/e1ysey) [![Hugging Face](https://img.shields.io/badge/Hugging%20Face-elysey-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/elysey) [![X](https://img.shields.io/badge/X-%40elysey__-000000?logo=x&logoColor=white)](https://x.com/elysey_)
+
 ![Computer Use demo — the agent reads a local weather page through the accessibility tree and saves Reykjavik's weather to notes](docs/media/computer-use-demo.gif)
 
 *22-second demo (animated GIF preview — [open the mp4](docs/media/computer-use-demo.mp4) for full quality) — the agent reads a local weather page through the accessibility tree (no screenshots), finds the search field by label, types, waits for the forecast and saves Reykjavik's weather to notes.*
